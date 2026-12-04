@@ -1,0 +1,302 @@
+[
+  {
+    "checkpoint": {
+      "schema": 1,
+      "fold": 1,
+      "seed": 2026,
+      "horizon": 20,
+      "quantity": 1000,
+      "alpha": 0.95,
+      "risk_weight": 0.3,
+      "batch_episodes": 60,
+      "best_update": 80,
+      "day_intervals": {
+        "train": [
+          0,
+          180
+        ],
+        "validation": [
+          180,
+          220
+        ],
+        "test": [
+          220,
+          320
+        ]
+      }
+    },
+    "episodes_per_regime": 100,
+    "rows": [
+      {
+        "regime": "low",
+        "policy": "TWAP",
+        "mean_is_bps": 2.6238119917082536,
+        "is_std_bps": 5.379265321346811,
+        "cvar95_bps": 15.082263193954171,
+        "savings_sharpe": null,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "low",
+        "policy": "VWAP",
+        "mean_is_bps": 2.6584638274282053,
+        "is_std_bps": 5.3414212874274405,
+        "cvar95_bps": 15.166535378835714,
+        "savings_sharpe": -0.0895031745255301,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "low",
+        "policy": "AC-MPC",
+        "mean_is_bps": 2.7444161169698122,
+        "is_std_bps": 4.051760881073379,
+        "cvar95_bps": 11.948545247509587,
+        "savings_sharpe": -0.08098273916810268,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "low",
+        "policy": "PPO-CVaR",
+        "mean_is_bps": -0.36877825668561626,
+        "is_std_bps": 3.987616012308626,
+        "cvar95_bps": 9.024671777902727,
+        "savings_sharpe": 1.6379118324583333,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 0.9992700000000001
+      },
+      {
+        "regime": "normal",
+        "policy": "TWAP",
+        "mean_is_bps": 1.322635934761219,
+        "is_std_bps": 15.941059811407555,
+        "cvar95_bps": 32.28397538567733,
+        "savings_sharpe": null,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "normal",
+        "policy": "VWAP",
+        "mean_is_bps": 1.2876311000616583,
+        "is_std_bps": 15.35143635035102,
+        "cvar95_bps": 30.950204869048136,
+        "savings_sharpe": 0.03038759921743891,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "normal",
+        "policy": "AC-MPC",
+        "mean_is_bps": 2.4372450511831,
+        "is_std_bps": 11.203590083103533,
+        "cvar95_bps": 23.78141061648343,
+        "savings_sharpe": -0.19085661124562692,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "normal",
+        "policy": "PPO-CVaR",
+        "mean_is_bps": -1.6350570283680659,
+        "is_std_bps": 12.003458307443212,
+        "cvar95_bps": 21.739664070452946,
+        "savings_sharpe": 0.6140868092009206,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 0.9996100000000001
+      },
+      {
+        "regime": "high",
+        "policy": "TWAP",
+        "mean_is_bps": 0.26705999037082945,
+        "is_std_bps": 37.52054956140116,
+        "cvar95_bps": 67.95445079568577,
+        "savings_sharpe": null,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "high",
+        "policy": "VWAP",
+        "mean_is_bps": 0.34943482335596754,
+        "is_std_bps": 36.628559209422704,
+        "cvar95_bps": 67.25009734274505,
+        "savings_sharpe": -0.03846922106482184,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "high",
+        "policy": "AC-MPC",
+        "mean_is_bps": 2.0094398453350304,
+        "is_std_bps": 22.7123552167475,
+        "cvar95_bps": 43.20895736253179,
+        "savings_sharpe": -0.10016784695950273,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "high",
+        "policy": "PPO-CVaR",
+        "mean_is_bps": -3.8535767768657063,
+        "is_std_bps": 27.65734186891714,
+        "cvar95_bps": 48.8003401130649,
+        "savings_sharpe": 0.36677186380403204,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 0.99952
+      }
+    ]
+  },
+  {
+    "checkpoint": {
+      "schema": 1,
+      "fold": 2,
+      "seed": 2026,
+      "horizon": 20,
+      "quantity": 1000,
+      "alpha": 0.95,
+      "risk_weight": 0.3,
+      "batch_episodes": 60,
+      "best_update": 80,
+      "day_intervals": {
+        "train": [
+          0,
+          280
+        ],
+        "validation": [
+          280,
+          320
+        ],
+        "test": [
+          320,
+          420
+        ]
+      }
+    },
+    "episodes_per_regime": 100,
+    "rows": [
+      {
+        "regime": "low",
+        "policy": "TWAP",
+        "mean_is_bps": 4.137149573376004,
+        "is_std_bps": 5.813748803422496,
+        "cvar95_bps": 15.651772097088251,
+        "savings_sharpe": null,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "low",
+        "policy": "VWAP",
+        "mean_is_bps": 4.115289227635089,
+        "is_std_bps": 5.671996251696322,
+        "cvar95_bps": 15.391087211653598,
+        "savings_sharpe": 0.05155411537902692,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "low",
+        "policy": "AC-MPC",
+        "mean_is_bps": 3.9272243517989462,
+        "is_std_bps": 4.377445814633756,
+        "cvar95_bps": 12.631663593175047,
+        "savings_sharpe": 0.12998515418356382,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "low",
+        "policy": "PPO-CVaR",
+        "mean_is_bps": 2.431683845363699,
+        "is_std_bps": 4.6110183601337935,
+        "cvar95_bps": 11.802407157724808,
+        "savings_sharpe": 0.9308763800180803,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "normal",
+        "policy": "TWAP",
+        "mean_is_bps": 2.95631402995493,
+        "is_std_bps": 17.842557582295527,
+        "cvar95_bps": 45.52219245186972,
+        "savings_sharpe": null,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "normal",
+        "policy": "VWAP",
+        "mean_is_bps": 2.989248803304591,
+        "is_std_bps": 17.358360567917313,
+        "cvar95_bps": 44.100564748602245,
+        "savings_sharpe": -0.028772758654947096,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "normal",
+        "policy": "AC-MPC",
+        "mean_is_bps": 2.6355917260388977,
+        "is_std_bps": 12.251418368362078,
+        "cvar95_bps": 28.607043147582942,
+        "savings_sharpe": 0.04955290969482826,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "normal",
+        "policy": "PPO-CVaR",
+        "mean_is_bps": -0.25542585488294167,
+        "is_std_bps": 13.29529047992317,
+        "cvar95_bps": 29.06431737593714,
+        "savings_sharpe": 0.5419951158434122,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "high",
+        "policy": "TWAP",
+        "mean_is_bps": 9.940353946312527,
+        "is_std_bps": 33.13198977332226,
+        "cvar95_bps": 74.75013744678844,
+        "savings_sharpe": null,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "high",
+        "policy": "VWAP",
+        "mean_is_bps": 9.644427258994556,
+        "is_std_bps": 32.592747029897644,
+        "cvar95_bps": 73.06268875540543,
+        "savings_sharpe": 0.12657565674972945,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "high",
+        "policy": "AC-MPC",
+        "mean_is_bps": 8.35214858878076,
+        "is_std_bps": 20.527694298160363,
+        "cvar95_bps": 44.36889665834414,
+        "savings_sharpe": 0.10321720996973989,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 1.0
+      },
+      {
+        "regime": "high",
+        "policy": "PPO-CVaR",
+        "mean_is_bps": 4.172353946907815,
+        "is_std_bps": 23.595446544540206,
+        "cvar95_bps": 48.24066249095938,
+        "savings_sharpe": 0.4774870995031663,
+        "fill_rate": 1.0,
+        "pre_sweep_fill_rate": 0.99993
+      }
+    ]
+  }
+]

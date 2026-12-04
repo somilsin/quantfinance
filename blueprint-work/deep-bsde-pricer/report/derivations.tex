@@ -1,0 +1,47 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,booktabs}
+\title{Numerical Benchmarks for a Deep BSDE Basket Call}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Pricing problem}
+Let $W$ be a vector of independent Brownian motions and $LL^\mathsf{T}$
+the asset return correlation matrix. Risk-neutral asset dynamics are
+\[
+dS_t^i = r S_t^i\,dt + \sigma S_t^i \sum_j L_{ij}\,dW_t^j.
+\]
+For $g(S)=\big(d^{-1}\sum_i S^i-K\big)^+$, the European call solves
+$\partial_t u +\mathcal L u-ru=0$ and $u(T,S)=g(S)$.
+It\^o's formula gives $dY_t=rY_t\,dt+Z_t^\mathsf{T}\,dW_t$
+for $Y_t=u(t,S_t)$ and $Z_t=L^\mathsf{T}\operatorname{diag}(\sigma S_t)\nabla u$.
+The learned value $Y_0$ and time-indexed models for $Z$ are calibrated
+by minimizing $\mathbb E[(Y_T-g(S_T))^2]$ on simulated paths.
+
+\section{Reference calculations}
+The single-asset problem admits a Black--Scholes solution. In log
+coordinates $x=\log S$, its generator has constant coefficients
+$\tfrac{1}{2}\sigma^2\partial_{xx}+(r-\tfrac{1}{2}\sigma^2)\partial_x-r$.
+Centered differences and the trapezoidal time rule form a tridiagonal
+system. For the arithmetic basket, the simulator draws lognormal terminal
+prices directly and discounts their payoff. Standard errors use the
+average payoff from each pair of opposite draws as one independent sample.
+
+\section{Selected results}
+\begin{tabular}{r r r}
+\toprule
+Assets & Deep BSDE & Monte Carlo \\
+\midrule
+1 & 9.95911 & 9.91499 \\
+2 & 8.34692 & 8.34590 \\
+5 & 7.16293 & 7.17452 \\
+20 & 6.44898 & 6.46220 \\
+50 & 6.31444 & 6.29825 \\
+\bottomrule
+\end{tabular}
+
+The simulation uses illustrative inputs and a single training seed. No
+comparison with market data, QuantLib or a two-dimensional finite-difference
+scheme is reported.
+\end{document}
