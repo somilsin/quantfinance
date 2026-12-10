@@ -1,6 +1,6 @@
 \documentclass[10pt,twocolumn]{article}
 \usepackage[margin=0.72in]{geometry}
-\usepackage{amsmath,booktabs,graphicx}
+\usepackage{amsmath,booktabs,catchfile,graphicx}
 \usepackage[hidelinks]{hyperref}
 \setlength{\columnsep}{0.23in}
 \setlength{\parskip}{0.2em}
@@ -8,6 +8,7 @@
 \large A controlled synthetic study}
 \author{Somil Singh}
 \date{}
+\CatchFileDef{\topkrows}{results/top_k_table.tex}{}
 \begin{document}
 \maketitle
 
@@ -41,7 +42,7 @@ The TCN-GAT minus self-edge TCN mean RankIC difference was $-0.0322$, with a poi
 \toprule
 Model & Gross & 5 bps & 10 bps & 20 bps & DSR tail \\
 \midrule
-\input{results/top_k_table.tex}
+\topkrows
 \bottomrule
 \end{tabular}}
 \end{table}
