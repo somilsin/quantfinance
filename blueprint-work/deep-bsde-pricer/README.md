@@ -27,6 +27,6 @@ The 1D analytic call is 9.92505 and the default finite-difference value is 9.927
 - [Dimension benchmark](report/figures/dimension-scaling.svg)
 - [Numerical derivation](report/derivations.tex)
 
-The submitted code runs with the Python and SciPy backend. The blueprint’s C++/pybind11 backend, QuantLib comparison, two-dimensional finite differences and cross-engine threshold tests remain open. Grid refinement in this run is evidence of convergence for the selected 1D case. A small miss relative to Monte Carlo alone is insufficient to establish parity across models.
+The Python and SciPy backend also passes an optional QuantLib check for one-year vanilla calls at strikes 90, 100 and 110. The analytical prices agree to 10 decimal places and the finite-difference prices are within 0.005 price units. Install `QuantLib` and rerun `python -B -m unittest -v` to include this check. Seven tests passed with QuantLib installed. The blueprint’s C++/pybind11 backend, two-dimensional finite differences and broader cross-engine convergence studies remain open.
 
 [Han, Jentzen and E, *Solving high-dimensional partial differential equations using deep learning*](https://doi.org/10.1073/pnas.1718942115)
