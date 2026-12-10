@@ -49,11 +49,19 @@ if(LOB_BUILD_PYTHON)
   FetchContent_MakeAvailable(pybind11)
   pybind11_add_module(lob_py src/python_bindings.cpp)
   target_link_libraries(lob_py PRIVATE lob)
+  if(MINGW AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    # Python does not search PATH for extension module runtime DLLs on Windows.
+    target_link_options(lob_py PRIVATE -static)
+  endif()
 endif()
 
 if(LOB_BUILD_BENCHMARKS)
   set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
   set(BENCHMARK_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+  if(MINGW AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    # Google Benchmark 1.9.1 omits a cache enum case with LLVM-MinGW headers.
+    set(BENCHMARK_ENABLE_WERROR OFF)
+  endif()
   FetchContent_Declare(benchmark
     GIT_REPOSITORY https://github.com/google/benchmark.git
     GIT_TAG v1.9.1
