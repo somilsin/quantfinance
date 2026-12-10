@@ -16,7 +16,7 @@ PYTHONPATH="$PWD/build" python -B -m pytest -q
 python -B scripts/generate_synthetic_l2.py --count 100000 --seed 42 --output build/events.csv
 ```
 
-In PowerShell with Ninja set `$env:PYTHONPATH = (Resolve-Path build).Path` before running the parity suite. For a multi-configuration generator point `PYTHONPATH` at the configuration directory containing `lob_py`.
+In PowerShell with Ninja set `$env:PYTHONPATH = (Resolve-Path build).Path` before running the parity suite. For LLVM-MinGW place its `bin` directory on `PATH` and add `-DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang -DLOB_NATIVE_TUNING=OFF` when configuring a fresh build. For a multi-configuration generator point `PYTHONPATH` at the configuration directory containing `lob_py`.
 
 ## Event and memory contract
 
@@ -30,8 +30,8 @@ In PowerShell with Ninja set `$env:PYTHONPATH = (Resolve-Path build).Path` befor
 | Check | Current evidence |
 | --- | --- |
 | Python fixture and reference | Determinism and price-time checks passed locally. The reference replayed the 100,000-event fixture and satisfied the uncrossed BBO and imbalance bounds on every event. |
-| C++20 build and GoogleTest | Blocked locally at CMake's compiler probe. The available Windows MinGW executable failed to launch. The suite includes a two-thread 10-million-event SPSC check and book invariants. |
-| C++ and Python parity | The 100,000-event test is implemented. It compares every timestamp, status, executed quantity, quote and imbalance exactly. Midpoint and microprice use a floating-point tolerance. Running it requires the compiled Python module. |
-| Latency and throughput | The benchmark reports p50, p99 and p99.9 per-event wall-clock samples and batched throughput. Local measurements are pending a working compiler. The workload is a six-event cycle, includes snapshot work and excludes market-data parsing. |
+| C++20 build and GoogleTest | Release build passed on Windows with LLVM-MinGW Clang 19.1.6. All nine tests passed, including the two-thread replay of 10 million queue events. |
+| C++ and Python parity | All three Python tests passed on Python 3.12. The 100,000-event comparison matched timestamps, statuses, executed quantities, quotes and imbalance exactly. Midpoint and microprice matched within floating-point tolerance. |
+| Latency and throughput | One local Release run measured 27.5 million events per second in the batched test. The separate 100,000-sample latency run measured p50/p99/p99.9 of 100/100/200 ns at the local clock resolution. The synthetic six-event cycle includes snapshots and excludes market-data parsing. |
 
 The fixture tests synthetic add, amend, cancel and aggressing trade semantics. External feed parsing, venue-specific priority rules and NautilusTrader parity are outside the verified results. See the exchange spec for a concrete order-event feed and the NautilusTrader documentation for its order-book types and update semantics. [Nasdaq TotalView-ITCH specification](https://www.nasdaqtrader.com/content/technicalsupport/specifications/dataproducts/NQTVITCHSpecification.pdf) · [NautilusTrader order book](https://nautilustrader.io/docs/latest/concepts/order_book/)
