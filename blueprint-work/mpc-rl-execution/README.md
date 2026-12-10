@@ -18,6 +18,6 @@ The training command regenerates the model checkpoint files. The [verified bench
 
 PPO reduced mean shortfall and 95% CVaR versus TWAP in all six fold and regime pairs. AC-MPC had lower high-volatility tail shortfall than PPO in both folds. The comparison illustrates how mean and tail objectives can favour different policies on the same simulated data.
 
-Fourteen local tests passed using Python 3.9 and the installed CPU-accessible PyTorch build. Two checks requiring Gymnasium or NautilusTrader were skipped. The source includes a native NautilusTrader replay adapter and Docker setup. Native replay, Docker and installation of the declared Python 3.12 dependency set remain unverified here.
+All 16 tests passed with the declared extras installed on Python 3.12. The suite checks the Gymnasium environment contract and runs the same synthetic order replay twice through NautilusTrader 1.222.0. It checks deterministic fills, taker fees and implementation shortfall. Docker remains unverified.
 
 [Almgren and Chriss, *Optimal Execution of Portfolio Transactions*](https://static1.squarespace.com/static/5df018ec4c9d61288094246c/t/5e39db229a16b072d97fce9b/1580849954431/Optimal%2BExecution%2Bof%2BPortfolio%2BTransaction%2B_%2BAlmgren%26Chriss%2B1999.pdf)
