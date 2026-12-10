@@ -26,7 +26,9 @@ For the checked local run without Qlib or Riskfolio-Lib, install the base depend
 python scripts/run_full_study.py --portable --out paper/results
 ```
 
-Portable mode always uses the SciPy portfolio path and records any missing LightGBM or SHAP package in the manifest. The checked run used Python 3.9 and the preinstalled NumPy, SciPy, pandas and PyTorch libraries directly from source. The Python 3.12 installation, LightGBM comparison, Qlib provider, Riskfolio-Lib solvers and SHAP runtime still need verification. Use a fresh output directory for each experiment. The optional integrations are never substituted in the standard run when their packages are unavailable.
+Portable mode always uses the SciPy portfolio path and records any missing LightGBM or SHAP package in the manifest. The checked run used Python 3.9 and the preinstalled NumPy, SciPy, pandas and PyTorch libraries directly from source. Use a fresh output directory for each experiment. The optional integrations are never substituted in the standard run when their packages are unavailable.
+
+On Python 3.12 all 17 tests passed. A reduced synthetic integration run completed with LightGBM, SHAP and the Riskfolio-Lib backend. It exported four model variants across four portfolio methods over 15 held-out dates. A separate local Qlib fixture loaded 360 asset-days and the 158 Alpha158 features. The benchmark table below remains the original portable run.
 
 ## Design
 
@@ -48,4 +50,4 @@ TCN-GAT had lower RankIC than the self-edge TCN by 0.0322, with a pointwise 95% 
 
 The repository includes the summary tables, figure and fold provenance. The portable command above regenerates the complete audit trail locally, including `daily_alpha.csv`, `daily_portfolio.csv` and `weights.csv`. The daily portfolio records contain the gross and net returns and the L1 turnover at each cost level. The weights records contain every asset's target weight by date, model and portfolio method.
 
-Compile the two-column research note from `paper/` using `tectonic research_note.tex` or `pdflatex research_note.tex`. The local Tectonic run could not fetch its TeX bundle and no TeX Live installation was available. The figure and table were generated and the PDF remains unverified. [Research note](paper/research_note.tex) · [Figure](paper/results/out_of_sample.png)
+Compile the two-column research note from `paper/` using `tectonic research_note.tex` or `pdflatex research_note.tex`. The Tectonic build produced two pages. The table and figure were checked in the rendered PDF. [Research note source](paper/research_note.tex) · [Figure](paper/results/out_of_sample.png)
