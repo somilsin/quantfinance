@@ -5,7 +5,7 @@ from numbers import Integral
 
 import numpy as np
 
-from .market_impact import BPS, ImpactModel, expected_volume, generate_market, sweep_offset_bps
+from .market_impact import BPS, ImpactModel, MarketPath, expected_volume, generate_market, sweep_offset_bps
 
 try:
     import gymnasium as gym
@@ -46,7 +46,24 @@ class ExecutionSimulator:
         self.step_index = horizon
 
     def reset(self, *, seed=None, options=None):
-        self.path = generate_market(seed, self.horizon, self.sigma_bps)
+        options = options or {}
+        path = options.get("market_path")
+        self.path = generate_market(seed, self.horizon, self.sigma_bps) if path is None else path
+        self.volume_profile = np.asarray(options.get("volume_profile", expected_volume(self.horizon)))
+        if path is not None and (
+            not isinstance(path, MarketPath)
+            or path.mid.shape != (self.horizon + 1,)
+            or any(array.shape != (self.horizon,) for array in (path.half_spread_bps, path.volume, path.passive_draw))
+            or any(depth.ndim != 2 or depth.shape[0] != self.horizon or not depth.shape[1]
+                   for depth in (path.bid_depth, path.ask_depth))
+            or any(not np.isfinite(array).all() or np.any(array <= 0)
+                   for array in (path.mid, path.volume, path.bid_depth, path.ask_depth))
+            or not np.isfinite(path.half_spread_bps).all() or np.any(path.half_spread_bps < 0)
+            or not np.all((0 <= path.passive_draw) & (path.passive_draw <= 1))
+        ):
+            raise ValueError("Provide a finite market path aligned with the episode horizon.")
+        if self.volume_profile.shape != (self.horizon,) or not np.isfinite(self.volume_profile).all() or np.any(self.volume_profile <= 0):
+            raise ValueError("Provide a positive ex-ante volume value per step.")
         self.step_index = 0
         self.remaining = self.quantity
         self.arrival = float(self.path.mid[0])
