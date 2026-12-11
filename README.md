@@ -47,11 +47,11 @@ I use this repo to work through questions I have about pricing, trading and port
 | :--- | :--- |
 | [Walk-forward equity signals](signal-research/README.md) | A ranking signal against a no-signal control with delayed fills and trading costs. |
 | [European option pricing](projects/option-pricing-lab/README.md) | Black–Scholes against antithetic Monte Carlo with error estimates. |
-| [Limit order book](https://github.com/somilsin/quantfinance/blob/portfolio-blueprints/blueprint-work/lockfree-l2-lob/README.md) | A C++20 order book and deterministic replay of synthetic order events. |
-| [Deep BSDE pricing](https://github.com/somilsin/quantfinance/blob/portfolio-blueprints/blueprint-work/deep-bsde-pricer/README.md) | A basket option pricer checked against Monte Carlo across basket sizes. |
-| [Optimal execution](https://github.com/somilsin/quantfinance/blob/portfolio-blueprints/blueprint-work/mpc-rl-execution/README.md) | TWAP, VWAP, model predictive control and PPO compared on shortfall and tail risk. |
-| [Kalman and HMM pairs study](https://github.com/somilsin/quantfinance/blob/portfolio-blueprints/blueprint-work/kalman-hmm-statarb/README.md) | A dynamic hedge and volatility filter compared after costs. |
-| [Spatiotemporal alpha](https://github.com/somilsin/quantfinance/blob/portfolio-blueprints/blueprint-work/spatiotemporal-alpha-research/README.md) | A graph model and simpler baselines tested with turnover limits. |
+| [Limit order book](blueprint-work/lockfree-l2-lob/README.md) | A C++20 order book and deterministic replay of synthetic order events. |
+| [Deep BSDE pricing](blueprint-work/deep-bsde-pricer/README.md) | A basket option pricer checked against Monte Carlo across basket sizes. |
+| [Optimal execution](blueprint-work/mpc-rl-execution/README.md) | TWAP, VWAP, model predictive control and PPO compared on shortfall and tail risk. |
+| [Kalman and HMM pairs study](blueprint-work/kalman-hmm-statarb/README.md) | A dynamic hedge and volatility filter compared after costs. |
+| [Spatiotemporal alpha](blueprint-work/spatiotemporal-alpha-research/README.md) | A graph model and simpler baselines tested with turnover limits. |
 
 ---
 
@@ -72,13 +72,15 @@ git clone https://github.com/somilsin/quantfinance.git
 cd quantfinance
 ```
 
-The first two labs are on `main`. Run `git switch portfolio-blueprints` for the five deeper builds. Each project has its own setup and run commands.
+I keep the setup and run commands in each project folder. Pick one from the project guide above.
 
 ---
 
 ## 📊 Results and Notes
 
 In my simulated runs the HMM filter cut turnover and worsened net return. The graph model ranked returns worse than the temporal baseline. I kept those results alongside the setup, outputs and open checks.
+
+I also ran the projects against Coinbase and Deribit data. The [market validation](market-validation/README.md) lists the results and the assumptions I used for each test.
 
 ---
 

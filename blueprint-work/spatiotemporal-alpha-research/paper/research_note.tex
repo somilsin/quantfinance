@@ -1,0 +1,71 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsmath,booktabs,catchfile,graphicx}
+\usepackage[hidelinks]{hyperref}
+\setlength{\columnsep}{0.23in}
+\setlength{\parskip}{0.2em}
+\title{Spatio-Temporal Alpha Under a Turnover Budget\\
+\large A controlled synthetic study}
+\author{Somil Singh}
+\date{}
+\CatchFileDef{\topkrows}{results/top_k_table.tex}{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This study tests whether dynamic cross-asset attention adds ranking information over a temporal convolutional baseline and whether the resulting allocation survives transaction costs. On 198 held-out dates from a 15-asset synthetic panel, mean RankIC was 0.0089 for Ridge, $-0.0017$ for a self-edge TCN and $-0.0339$ for TCN-GAT. The Top-K strategies had positive gross Sharpe ratios and negative net Sharpe ratios at 10 basis points per dollar traded. The portable experiment measures failure modes under a controlled data-generating process.
+\end{abstract}
+
+\section{Design}
+Synthetic prices come from market, sector and idiosyncratic shocks, with alternating volatility and momentum regimes. The input features include trailing returns, within-date ranks, volatility and OHLCV-based measures. At decision date $t$, the label is the outcome over the next $h$ intervals. The baseline tabular model is Ridge regression. The neural model builds a temporal asset embedding with dilated causal convolutions and attends to its nearest neighbors by absolute trailing return correlation. The comparison TCN uses the same architecture with self-edges only. Both neural models use the same fold-local preprocessing and fixed training budget.
+
+Four expanding folds share a chronological evaluation calendar. Every train label must end strictly before the embargo begins, so its decision date $i$ satisfies $i+h < t_{\text{test}} - e$. The reported configuration sets $h=1$ and $e=5$. Pearson IC and Spearman RankIC compare predicted and realized returns within the same day. Paired RankIC intervals sample contiguous 10-session circular blocks. The reported intervals are pointwise.
+
+\section{Portfolio construction}
+Let $w_t^-$ be the pre-trade weights after price drift. Each portfolio obeys full investment, long-only weights, an individual cap of 0.30 and an aggregate turnover budget
+\[
+   \tau_t = \lVert w_t - w_t^- \rVert_1 \leq 0.25.
+\]
+Top-K and nested clustered optimization (NCO) produce targets that are projected into the feasible set. The portable mean-variance and conditional drawdown-at-risk (CDaR) methods optimize directly under the trade constraint. CDaR uses an uncompounded cumulative-return path with a running peak and a 10\% drawdown tail. For gross holding return $r_{t+1}$ and cost $c$ per dollar traded, the net return is $(1-c\tau_t)(1+r_{t+1})-1$.
+
+RankIC significance and return significance answer different questions. The Deflated Sharpe Ratio uses period Sharpe, sample size, skew, non-excess kurtosis and a maximum-Sharpe adjustment across the compared strategies \cite{bailey2014}. The nominal family contains 12 strategy variants at each cost. Those variants share input returns and are correlated, so treating the nominal count as independent is a modeling assumption.
+
+\section{Results}
+The TCN-GAT minus self-edge TCN mean RankIC difference was $-0.0322$, with a pointwise 95\% block-bootstrap interval of $[-0.0520,-0.0135]$. The corresponding Ridge comparison had a difference of $-0.0429$ and interval $[-0.0924,0.0070]$. The TCN-GAT mean-variance variant reached 0.632 annualized Sharpe at 10 basis points, with a nominal DSR tail probability of 0.466. Table~\ref{tab:costs} shows how the Top-K curves changed with transaction costs.
+
+\begin{table}[t]
+\centering
+\caption{Annualized Top-K Sharpe at each cost and nominal DSR upper-tail probability at 10 basis points.}
+\label{tab:costs}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Gross & 5 bps & 10 bps & 20 bps & DSR tail \\
+\midrule
+\topkrows
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{results/out_of_sample.png}
+\caption{Rolling held-out RankIC and cumulative Top-K portfolio wealth at 10 basis points.}
+\label{fig:results}
+\end{figure}
+
+\section{Limitations}
+The assets, market periods and regimes are simulated with one seed. The study has no spread model beyond proportional cost, executable timestamp checks, order-size effects or true market microstructure. Rolling correlations and returns can exhibit strong regime dependence. Tests on longer records, multiple seeds and properly timestamped market data would help evaluate generalization. The project includes adapters for the Qlib Alpha158, LightGBM, Riskfolio-Lib and SHAP comparisons. These optional paths were unavailable in the runtime used for the results shown.
+
+\section*{Reproducibility}
+The repository includes the summary tables, manifest and figure. Run the portable study script from the project root as shown in the README to regenerate daily alpha scores, portfolio returns, turnover and weights from the seeded generator.
+
+\begin{thebibliography}{9}
+\bibitem{bailey2014}
+D. H. Bailey and M. L\'opez de Prado.
+The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting and Non-Normality.
+\textit{The Journal of Portfolio Management}, 40(5), 94--107, 2014.
+\href{https://doi.org/10.3905/jpm.2014.40.5.094}{doi:10.3905/jpm.2014.40.5.094}.
+\end{thebibliography}
+
+\end{document}

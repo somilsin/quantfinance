@@ -1,0 +1,66 @@
+{
+  "option_source_sha256": "f0b9f07221e58a43d81a05f5a1ae9ca61ba36ab0630f79493f804469b170b6af",
+  "captured_utc": "2026-12-11T03:00:41.264665+00:00",
+  "volatility_anchor": "BTC-1JAN27-46000-C",
+  "holdout_calls": [
+    {
+      "instrument": "BTC-1JAN27-48000-C",
+      "native_vs_closed_form_btc": 1.9363519370568794e-07,
+      "flat_iv_mid_abs_error_btc": 0.003033217881074246,
+      "flat_iv_inside_bid_ask": false
+    },
+    {
+      "instrument": "BTC-1JAN27-45000-C",
+      "native_vs_closed_form_btc": 5.083263829724904e-07,
+      "flat_iv_mid_abs_error_btc": 0.0021498521991495656,
+      "flat_iv_inside_bid_ask": false
+    },
+    {
+      "instrument": "BTC-1JAN27-49000-C",
+      "native_vs_closed_form_btc": 1.5314388695022996e-06,
+      "flat_iv_mid_abs_error_btc": 0.004095730710880478,
+      "flat_iv_inside_bid_ask": false
+    },
+    {
+      "instrument": "BTC-1JAN27-44000-C",
+      "native_vs_closed_form_btc": 8.82547888561569e-07,
+      "flat_iv_mid_abs_error_btc": 0.003928701929328454,
+      "flat_iv_inside_bid_ask": false
+    },
+    {
+      "instrument": "BTC-1JAN27-50000-C",
+      "native_vs_closed_form_btc": 3.9616869965952706e-06,
+      "flat_iv_mid_abs_error_btc": 0.005111168743993338,
+      "flat_iv_inside_bid_ask": false
+    },
+    {
+      "instrument": "BTC-1JAN27-51000-C",
+      "native_vs_closed_form_btc": 5.053119032379094e-06,
+      "flat_iv_mid_abs_error_btc": 0.005509247276414993,
+      "flat_iv_inside_bid_ask": false
+    },
+    {
+      "instrument": "BTC-1JAN27-42000-C",
+      "native_vs_closed_form_btc": 9.140435649063194e-07,
+      "flat_iv_mid_abs_error_btc": 0.007169757168327406,
+      "flat_iv_inside_bid_ask": false
+    },
+    {
+      "instrument": "BTC-1JAN27-52000-C",
+      "native_vs_closed_form_btc": 1.820682212945457e-06,
+      "flat_iv_mid_abs_error_btc": 0.005963992128303133,
+      "flat_iv_inside_bid_ask": false
+    }
+  ],
+  "unquoted_basket": {
+    "training_daily_candles_sha256": "d737ab9ef32da78cdb171fabc1aee485012ac6fa4adcb6111d195961b08eefc4",
+    "annual_vols": [
+      0.41321679605995654,
+      0.6766032761247094
+    ],
+    "correlation": 0.8993758439118457,
+    "native": 6.115423850477825,
+    "antithetic_mc": 6.114750724898101,
+    "mc_standard_error": 0.00655149779916341
+  }
+}

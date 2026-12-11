@@ -1,0 +1,30 @@
+name: Execution Docker
+
+on:
+  push:
+    branches: [main, portfolio-blueprints]
+    paths:
+      - ".github/workflows/execution-docker.yml"
+      - "blueprint-work/mpc-rl-execution/**"
+  pull_request:
+    paths:
+      - ".github/workflows/execution-docker.yml"
+      - "blueprint-work/mpc-rl-execution/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: blueprint-work/mpc-rl-execution
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the execution image
+        run: docker build --pull --tag quantfinance-execution:ci .
+      - name: Run the execution suite without network access
+        run: docker run --rm --network none quantfinance-execution:ci

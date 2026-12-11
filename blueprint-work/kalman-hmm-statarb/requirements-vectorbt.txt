@@ -1,0 +1,3 @@
+statsmodels>=0.14,<1
+vectorbt==1.0.0
+plotly==5.24.1

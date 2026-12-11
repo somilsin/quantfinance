@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mpc-rl-execution"
+version = "0.1.0"
+description = "Simulation of stochastic optimal execution with MPC and risk-sensitive PPO"
+requires-python = ">=3.12"
+dependencies = ["gymnasium>=1.0,<2", "numpy>=1.26,<3", "torch>=2.6,<3"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+replay = ["nautilus-trader==1.222.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
