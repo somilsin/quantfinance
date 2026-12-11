@@ -125,31 +125,43 @@ def signal_path(x, y, warmup=250, refit_every=40, use_gate=True, dynamic=True):
     return Result(beta, residual, volatility, positions)
 
 
-def measure(x, y, model, warmup=250, commission_bps=2, half_spread_bps=3, borrow_rate=0.03):
+def target_weights(x, y, model, warmup):
+    """Return the weights decided at each close that can complete a later holding period."""
+    if not 0 <= warmup < len(x) - 2 or len(x) != len(y):
+        raise ValueError("Provide at least one complete holding period after warmup.")
+    decisions = slice(warmup, -2)
+    holding_x, holding_y = np.asarray(x)[decisions], np.asarray(y)[decisions]
+    hedge = model.beta[decisions] * holding_x
+    denominator = holding_y + np.abs(hedge)
+    return model.exposure[decisions, None] * np.column_stack((-hedge, holding_y)) / denominator[:, None]
+
+
+def performance(net, turnover, periods_per_year):
+    if np.any(net <= -1):
+        raise ValueError("Nonpositive portfolio equity invalidates return and drawdown metrics.")
+    wealth = np.r_[1.0, np.cumprod(1 + net)]
+    drawdown = float(np.min(wealth / np.maximum.accumulate(wealth) - 1))
+    ann = float(wealth[-1]**(periods_per_year/len(net)) - 1)
+    sigma = float(np.std(net, ddof=1)) if len(net) > 1 else 0.0
+    downside = float(np.sqrt(np.mean(np.minimum(net, 0)**2)))
+    return dict(net_return=float(wealth[-1]-1), sharpe=float(np.sqrt(periods_per_year)*np.mean(net)/sigma) if sigma else None,
+                sortino=float(np.sqrt(periods_per_year)*np.mean(net)/downside) if downside else None,
+                calmar=ann / -drawdown if drawdown else None, max_drawdown=drawdown,
+                average_turnover=float(np.mean(turnover)), test_sessions=len(net))
+
+
+def measure(x, y, model, warmup=250, commission_bps=2, half_spread_bps=3, borrow_rate=0.03, periods_per_year=252):
     """Hold next-session positions one period. Costs apply to both traded legs."""
-    leg_x, leg_y = [], []
-    for t in range(warmup, len(x)-2):
-        denom = y[t] + abs(model.beta[t]) * x[t]
-        leg_y.append(model.exposure[t] * y[t] / denom)
-        leg_x.append(-model.exposure[t] * model.beta[t] * x[t] / denom)
-    weights = np.c_[leg_x, leg_y]
+    weights = target_weights(x, y, model, warmup)
     holdings = np.c_[x, y]
     next_returns = holdings[warmup+2:] / holdings[warmup+1:-1] - 1
     cost = (commission_bps + half_spread_bps) / 10000
     gross = np.sum(weights * next_returns, axis=1)
     turnover = np.sum(np.abs(np.diff(weights, axis=0, prepend=[[0, 0]])), axis=1)
-    borrow = np.minimum(weights, 0).sum(axis=1) * borrow_rate / 252
+    borrow = np.minimum(weights, 0).sum(axis=1) * borrow_rate / periods_per_year
     net = gross - cost * turnover + borrow
     net[-1] -= cost * np.abs(weights[-1]).sum()
-    wealth = np.r_[1.0, np.cumprod(1+net)]
-    drawdown = float(np.min(wealth / np.maximum.accumulate(wealth) - 1))
-    ann = float(wealth[-1]**(252/len(net)) - 1)
-    sigma = float(np.std(net, ddof=1))
-    downside = float(np.sqrt(np.mean(np.minimum(net, 0)**2)))
-    return dict(net_return=float(wealth[-1]-1), sharpe=float(np.sqrt(252)*np.mean(net)/sigma) if sigma else None,
-                sortino=float(np.sqrt(252)*np.mean(net)/downside) if downside else None,
-                calmar=ann / -drawdown if drawdown else None, max_drawdown=drawdown,
-                average_turnover=float(np.mean(turnover)), test_sessions=len(net))
+    return performance(net, turnover, periods_per_year)
 
 
 def study(seed):

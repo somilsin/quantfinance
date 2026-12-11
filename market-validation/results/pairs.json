@@ -1,0 +1,117 @@
+{
+  "source_sha256": "d737ab9ef32da78cdb171fabc1aee485012ac6fa4adcb6111d195961b08eefc4",
+  "training_bucket_end": "2024-12-31",
+  "first_decision_bucket": "2025-01-01",
+  "first_fill_bucket": "2025-01-02",
+  "last_liquidation_bucket": "2025-12-31",
+  "holm_passed_pairs": [],
+  "illustrative_replays": {
+    "BTC-USD / ETH-USD": {
+      "rolling_ols": {
+        "10": {
+          "net_return": -0.1354134070127362,
+          "sharpe": -0.10325256839089787,
+          "sortino": -0.14785348859963504,
+          "calmar": -0.398559493900217,
+          "max_drawdown": -0.3414954300478942,
+          "average_turnover": 0.03525640816864371,
+          "test_sessions": 363,
+          "commission_total_initial_equity": 0.01111975191553636,
+          "borrow_total_initial_equity": 0.009770926940947573
+        },
+        "25": {
+          "net_return": -0.15184275711233253,
+          "sharpe": -0.14587760596275032,
+          "sortino": -0.2083345977120873,
+          "calmar": -0.4442875990631624,
+          "max_drawdown": -0.34349823895475895,
+          "average_turnover": 0.03525703449734955,
+          "test_sessions": 363,
+          "commission_total_initial_equity": 0.027550256102318583,
+          "borrow_total_initial_equity": 0.009674822423434972
+        },
+        "50": {
+          "net_return": -0.17855563099371474,
+          "sharpe": -0.21677731691330884,
+          "sortino": -0.3081930616458564,
+          "calmar": -0.5172874614143581,
+          "max_drawdown": -0.3468967629371219,
+          "average_turnover": 0.03525806357761854,
+          "test_sessions": 363,
+          "commission_total_initial_equity": 0.05428315450649375,
+          "borrow_total_initial_equity": 0.009517131060679543
+        }
+      },
+      "kalman": {
+        "10": {
+          "net_return": -0.18575041451473473,
+          "sharpe": -0.2978748939041309,
+          "sortino": -0.43763985390960225,
+          "calmar": -0.5660335474510967,
+          "max_drawdown": -0.32978921542535355,
+          "average_turnover": 0.7461060582404567,
+          "test_sessions": 363,
+          "commission_total_initial_equity": 0.23945652180441945,
+          "borrow_total_initial_equity": 0.01208208436493138
+        },
+        "25": {
+          "net_return": -0.4584616713671503,
+          "sharpe": -1.2752519515382894,
+          "sortino": -1.8032394721456282,
+          "calmar": -0.9006551822789145,
+          "max_drawdown": -0.511059734926095,
+          "average_turnover": 0.7466840284435527,
+          "test_sessions": 363,
+          "commission_total_initial_equity": 0.49747390635012684,
+          "borrow_total_initial_equity": 0.009872364113756669
+        },
+        "50": {
+          "net_return": -0.7267458287198882,
+          "sharpe": -2.841765945446655,
+          "sortino": -3.7697375318222486,
+          "calmar": -0.9843262864046619,
+          "max_drawdown": -0.7402952473890462,
+          "average_turnover": 0.7477860278915446,
+          "test_sessions": 363,
+          "commission_total_initial_equity": 0.751830674669035,
+          "borrow_total_initial_equity": 0.007250852834607108
+        }
+      },
+      "kalman_hmm": {
+        "10": {
+          "net_return": -0.20423021668073926,
+          "sharpe": -0.5946098702950438,
+          "sortino": -0.9102322951208696,
+          "calmar": -0.6834547478464083,
+          "max_drawdown": -0.30028496334369836,
+          "average_turnover": 0.7002726077277763,
+          "test_sessions": 363,
+          "commission_total_initial_equity": 0.2285213119359887,
+          "borrow_total_initial_equity": 0.008853586099490269
+        },
+        "25": {
+          "net_return": -0.45723473245287694,
+          "sharpe": -1.8172889321658205,
+          "sortino": -2.6416429604581926,
+          "calmar": -0.9418883453925245,
+          "max_drawdown": -0.48738160566098165,
+          "average_turnover": 0.7008653713278872,
+          "test_sessions": 363,
+          "commission_total_initial_equity": 0.479653097911166,
+          "borrow_total_initial_equity": 0.0073407901110902635
+        },
+        "50": {
+          "net_return": -0.7142261581464467,
+          "sharpe": -3.755834602188312,
+          "sortino": -5.004041794115768,
+          "calmar": -0.9894451268562839,
+          "max_drawdown": -0.7238314797160954,
+          "average_turnover": 0.7019770562347211,
+          "test_sessions": 363,
+          "commission_total_initial_equity": 0.7348776897447288,
+          "borrow_total_initial_equity": 0.005514111938699636
+        }
+      }
+    }
+  }
+}

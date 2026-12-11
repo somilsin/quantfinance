@@ -1,5 +1,6 @@
 """Build features for a point-in-time, balanced daily panel."""
 from dataclasses import dataclass
+import json
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +15,32 @@ class Panel:
     features: np.ndarray
     feature_names: tuple[str, ...]
     source: str
+    execution_returns: np.ndarray | None = None
+    execution_delay: int = 0
+
+
+def coinbase_panel(path):
+    """Read a complete daily Coinbase panel captured with market-validation/capture.py."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if len(data) < 5 or any(item["seconds"] != 86_400 for item in data.values()):
+        raise ValueError("Provide at least five daily Coinbase products.")
+    rows = np.asarray([item["candles"] for item in data.values()], dtype=float)
+    timestamps = rows[0, :, 0]
+    if not np.all(rows[:, :, 0] == timestamps) or not np.all(np.diff(timestamps) == 86_400):
+        raise ValueError("Coinbase products need identical consecutive UTC buckets without interpolation.")
+    low, high, opening, close, volume = rows[:, :, 1:].transpose(2, 1, 0)
+    dates = pd.to_datetime(timestamps, unit="s", utc=True)
+    panel = build_panel(dates, tuple(data), opening, high, low, close, volume, "Coinbase Exchange daily candles")
+    # A decision uses a completed UTC bar. Leave one full bar before the modeled open fill.
+    panel.execution_delay = 2
+    open_returns = np.vstack((np.zeros(len(data)), opening[1:] / opening[:-1] - 1))
+    panel.execution_returns = np.roll(open_returns, -panel.execution_delay, axis=0)
+    panel.execution_returns[-panel.execution_delay:] = np.nan
+    return panel
+
+
+def trade_returns(panel):
+    return panel.returns if panel.execution_returns is None else panel.execution_returns
 
 
 def synthetic_panel(days, assets, seed):

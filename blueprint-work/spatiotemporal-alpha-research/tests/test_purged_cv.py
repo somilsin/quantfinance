@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from research.features import build_panel, forward_returns, rolling_graph
+from research.features import build_panel, coinbase_panel, forward_returns, rolling_graph, trade_returns
 from research.validation import walk_forward
 
 
@@ -27,6 +27,20 @@ def test_forward_returns_exclude_the_return_ending_at_the_decision():
     result = forward_returns(returns, 2)
     np.testing.assert_allclose(result[:3, 0], [1.03 * 1.05 - 1, 1.05 * 0.98 - 1, 0.98 * 1.10 - 1])
     assert np.isnan(result[-2:]).all()
+
+
+def test_coinbase_labels_wait_one_full_closed_bar_before_the_fill(tmp_path):
+    import json
+
+    prices = [100, 110, 121, 125, 135, 145, 150, 162]
+    rows = [[i * 86400, p - 1, p + 1, p, p, 50] for i, p in enumerate(prices)]
+    path = tmp_path / "daily.json"
+    path.write_text(json.dumps({symbol: {"seconds": 86400, "candles": rows} for symbol in "ABCDE"}))
+    panel = coinbase_panel(path)
+    assert panel.execution_delay == 2
+    label = forward_returns(trade_returns(panel), 1)
+    np.testing.assert_allclose(label[:-3, 0], np.asarray(prices[3:]) / prices[2:-1] - 1)
+    assert np.isnan(label[-3:]).all()
 
 
 def test_future_price_and_volume_mutations_do_not_modify_history():

@@ -181,23 +181,24 @@ def target_weights(method, scores, history, previous, limits, top_k, alpha_scale
     return constraints.project(nested_target(alpha, history))
 
 
-def backtest(scores, days, returns, config, backend, method):
+def backtest(scores, days, returns, config, backend, method, execution_returns=None):
     if len(days) != len(scores) or not len(days) or np.any(np.diff(days) != 1):
         raise ValueError("Backtest requires one score vector per consecutive decision date.")
     risk_window = config["risk_window"]
+    fills = returns if execution_returns is None else execution_returns
     limits = TradeLimits(config["turnover_cap"], config["weight_cap"])
     previous = np.full(returns.shape[1], 1 / returns.shape[1])
     weights = np.empty_like(scores, dtype=float)
     gross, turnover = np.empty((2, len(days)))
     for row, day in enumerate(days):
         history = returns[day + 1 - risk_window:day + 1]
-        previous = previous if row == 0 else weights[row - 1] * (1 + returns[day]) / (1 + gross[row - 1])
+        previous = previous if row == 0 else weights[row - 1] * (1 + fills[day]) / (1 + gross[row - 1])
         weights[row] = target_weights(
             method, scores[row], history, previous, limits, config["top_k"],
             config["alpha_scale"], backend,
         )
         turnover[row] = np.abs(weights[row] - previous).sum()
-        gross[row] = weights[row] @ returns[day + 1]
+        gross[row] = weights[row] @ fills[day + 1]
     return weights, gross, turnover
 
 

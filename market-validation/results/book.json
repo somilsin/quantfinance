@@ -1,0 +1,9 @@
+{
+  "source_sha256": "7b4075413708b6aff7ae62f6f6a04980974fd46e287e5f517c4c938a42752fb2",
+  "captured_utc": "2026-12-11T03:00:40.531393+00:00",
+  "sequence": 141687015962,
+  "accepted_orders": 102466,
+  "bid_levels": 10992,
+  "ask_levels": 27365,
+  "best_quotes_and_depth_match": true
+}

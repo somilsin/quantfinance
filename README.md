@@ -80,6 +80,8 @@ The first two labs are on `main`. Run `git switch portfolio-blueprints` for the 
 
 In my simulated runs the HMM filter cut turnover and worsened net return. The graph model ranked returns worse than the temporal baseline. I kept those results alongside the setup, outputs and open checks.
 
+I also ran the projects against Coinbase and Deribit data. The [market validation](market-validation/README.md) lists the results and the assumptions I used for each test.
+
 ---
 
 ## 📚 References and Credit

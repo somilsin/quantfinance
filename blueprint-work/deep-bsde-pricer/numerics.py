@@ -54,6 +54,9 @@ def basket_mc(dimension, pairs=40000, rate=0.04, vol=0.20, expiry=1., correlatio
     if dimension < 1 or pairs < 2:
         raise ValueError('Use a positive dimension and at least two antithetic pairs.')
     rng = np.random.default_rng(seed)
+    vol = np.broadcast_to(np.asarray(vol, dtype=float), (dimension,))
+    if not np.isfinite(vol).all() or np.any(vol < 0):
+        raise ValueError("Volatility must be finite and nonnegative.")
     cov = np.full((dimension, dimension), correlation)
     np.fill_diagonal(cov, 1.)
     factor = np.linalg.cholesky(cov).T

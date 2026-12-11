@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Run a synthetic or locally supplied Qlib study and export an audit trail."""
+"""Run a synthetic, locally supplied Qlib or Coinbase candle study."""
 import argparse
 import importlib.util
 import json
@@ -18,7 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from research.explainability import regime_decay, tree_attributions, volatility_regimes
-from research.features import forward_returns, qlib_panel, rolling_graph, synthetic_panel, temporal_sequences
+from research.features import (
+    coinbase_panel, forward_returns, qlib_panel, rolling_graph, synthetic_panel, temporal_sequences, trade_returns,
+)
 from research.models.baselines import Ridge, lightgbm_regressor
 from research.models.tcn_gat import train_predict
 from research.portfolio_opt import METHODS, backtest, net_returns
@@ -28,7 +30,7 @@ from research.validation import (
 
 
 def forecast(panel, config, folds, use_lightgbm, use_shap):
-    y = forward_returns(panel.returns, config["horizon"])
+    y = forward_returns(trade_returns(panel), config["horizon"])
     graph = rolling_graph(panel.returns, config["correlation_window"], config["graph_neighbors"])
     self_graph = np.broadcast_to(np.eye(len(panel.assets), dtype=bool), graph.shape)
     model_names = ["Ridge"] + (["LightGBM"] if use_lightgbm else []) + ["TCN", "TCN-GAT"]
@@ -99,7 +101,9 @@ def portfolio_diagnostics(predictions, days, panel, config, backend, destination
     cases = {}
     for model, scores in predictions.items():
         for method in METHODS:
-            weights, gross, turnover = backtest(scores, days, panel.returns, config, backend, method)
+            weights, gross, turnover = backtest(
+                scores, days, panel.returns, config, backend, method, panel.execution_returns,
+            )
             cases[model, method] = gross, turnover
             frame = pd.DataFrame(weights, index=dates, columns=panel.assets)
             holdings.append(frame.rename_axis("decision_date").assign(model=model, portfolio=method))
@@ -113,7 +117,8 @@ def portfolio_diagnostics(predictions, days, panel, config, backend, destination
             confidence, p_value = deflated_sharpe(returns, len(cases), trial_variance)
             rows.append({
                 "model": model, "portfolio": method, "cost_bps": bps,
-                "sharpe_annualized": np.sqrt(252) * period_sharpe(returns), "dsr": confidence,
+                "sharpe_annualized": np.sqrt(config.get("periods_per_year", 252)) * period_sharpe(returns),
+                "dsr": confidence,
                 "dsr_tail_probability": p_value, "nominal_trials": len(cases),
                 "trial_sharpe_variance_daily": trial_variance,
                 "mean_l1_turnover": turnover.mean(), "max_l1_turnover": turnover.max(),
@@ -166,7 +171,9 @@ def main():
     parser.add_argument("--config", type=Path, default=ROOT / "configs" / "experiment.yaml")
     parser.add_argument("--out", type=Path, default=ROOT / "paper" / "results")
     parser.add_argument("--portable", action="store_true", help="Use SciPy and skip unavailable LightGBM or SHAP.")
-    parser.add_argument("--qlib-provider")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--qlib-provider")
+    source.add_argument("--coinbase-candles", type=Path)
     parser.add_argument("--instruments", nargs="+")
     parser.add_argument("--start")
     parser.add_argument("--end")
@@ -191,24 +198,28 @@ def main():
         parser.error("Need a positive sequence and epoch count and at least three risk observations.")
     if args.qlib_provider:
         panel = qlib_panel(args.qlib_provider, args.instruments, args.start, args.end, args.region)
+    elif args.coinbase_candles:
+        panel = coinbase_panel(args.coinbase_candles)
+        config["periods_per_year"] = 365
     else:
         panel = synthetic_panel(config["days"], config["assets"], config["seed"])
     first = max(20 + config["sequence"] - 1, config["correlation_window"], config["risk_window"] - 1)
     if args.qlib_provider:
         first = max(first, 60 + config["sequence"])
+    label_horizon = config["horizon"] + panel.execution_delay
     folds = list(walk_forward(
-        first, len(panel.dates) - config["horizon"], config["min_train"], config["folds"],
-        config["horizon"], config["embargo"],
+        first, len(panel.dates) - label_horizon, config["min_train"], config["folds"],
+        label_horizon, config["embargo"],
     ))
     predictions, shap_rows = forecast(panel, config, folds, "lightgbm" not in missing, "shap" not in missing)
     days = np.concatenate([fold.test for fold in folds])
     dates = panel.dates[days]
-    outcomes = forward_returns(panel.returns, config["horizon"])[days]
+    outcomes = forward_returns(trade_returns(panel), config["horizon"])[days]
     backend = "scipy" if args.portable else "riskfolio"
     args.out.mkdir(parents=True, exist_ok=True)
     score_table = score_diagnostics(predictions, outcomes, dates, config, args.out)
     regimes = volatility_regimes(panel.returns, folds, config["risk_window"])
-    regime_decay(predictions, days, panel.returns, regimes, config["decay_horizons"]).to_csv(
+    regime_decay(predictions, days, trade_returns(panel), regimes, config["decay_horizons"]).to_csv(
         args.out / "regime_decay.csv", index=False,
     )
     if shap_rows:
@@ -233,9 +244,10 @@ def main():
         "models": list(predictions), "missing_requested_dependencies": missing,
         "qlib_used": bool(args.qlib_provider), "shap_used": bool(shap_rows),
         "decision_days": len(days), "data_dates": timestamps([0, -1]),
+        "execution_delay_buckets": panel.execution_delay,
         "folds": [{
             "train_start_end": timestamps([fold.train[0], fold.train[-1]]),
-            "last_train_label_end": panel.dates[fold.train[-1] + config["horizon"]].strftime("%Y-%m-%d"),
+            "last_train_label_end": panel.dates[fold.train[-1] + label_horizon].strftime("%Y-%m-%d"),
             "test_start_end": timestamps([fold.test[0], fold.test[-1]]),
         } for fold in folds],
         "runtime": {"python": sys.version.split()[0], **{

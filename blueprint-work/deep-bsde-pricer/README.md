@@ -27,6 +27,17 @@ The 1D analytic call is 9.92505 and the default finite-difference value is 9.927
 - [Dimension benchmark](report/figures/dimension-scaling.svg)
 - [Numerical derivation](report/derivations.tex)
 
-The Python and SciPy backend also passes an optional QuantLib check for one-year vanilla calls at strikes 90, 100 and 110. The analytical prices agree to 10 decimal places and the finite-difference prices are within 0.005 price units. Install `QuantLib` and rerun `python -B -m unittest -v` to include this check. Seven tests passed with QuantLib installed. The blueprint’s C++/pybind11 backend, two-dimensional finite differences and broader cross-engine convergence studies remain open.
+## Native finite differences
+
+`fd_native` provides C++20 Crank–Nicolson pricing for the one-asset European vanilla and up-and-out calls. It also solves the equal-weight arithmetic two-asset basket call with Douglas ADI in log prices. The two diffusion directions use tridiagonal implicit solves and the mixed derivative is explicit. The basket boundary fixes one asset to its risk-neutral forward at the edge and values the resulting one-asset call. Use grid refinement for each new contract family.
+
+```bash
+python -m pip install numpy scipy torch pybind11 QuantLib
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
+cmake --build build --config Release
+PYTHONPATH="$PWD/build" python -B -m unittest -v
+```
+
+With a multi-config generator, add `build/Release` to `PYTHONPATH` for the last command. All 11 tests passed with the native module and QuantLib on Python 3.12. Native 1D prices agreed with SciPy to nine decimal places across the tested vanilla and barrier cases. The refined basket grid agreed with antithetic Monte Carlo and reduced to the Black–Scholes call in the equal-asset perfect-correlation case. [Deribit quote comparison and market-calibrated basket](../../market-validation/README.md)
 
 [Han, Jentzen and E, *Solving high-dimensional partial differential equations using deep learning*](https://doi.org/10.1073/pnas.1718942115)

@@ -1,0 +1,43 @@
+{
+  "source_sha256": "bcc05da20b510911d2fba0e7733b2a2f2f2dbb982c36664420528e5765d20e16",
+  "training_day_utc": "2025-01-06",
+  "test_day_utc": "2025-01-07",
+  "episodes": 71,
+  "horizon_minutes": 20,
+  "parent_quantity_btc": 1.0,
+  "frozen_checkpoint_sha256": "f0c1d70764611bd1dabc9d625974c2cc8d52e3006cfd3ade4267e90b7205dfd5",
+  "policies": {
+    "TWAP": {
+      "mean_is_bps": -0.6568784368298303,
+      "is_std_bps": 17.587088044000737,
+      "cvar95_bps": 29.721711865705505,
+      "savings_sharpe": null,
+      "fill_rate": 1.0,
+      "pre_sweep_fill_rate": 1.0
+    },
+    "VWAP": {
+      "mean_is_bps": -0.6097939248397056,
+      "is_std_bps": 17.489757041070042,
+      "cvar95_bps": 29.54667810534374,
+      "savings_sharpe": -0.1498049496259425,
+      "fill_rate": 1.0,
+      "pre_sweep_fill_rate": 1.0
+    },
+    "AC-MPC": {
+      "mean_is_bps": 2.0643437626719607,
+      "is_std_bps": 8.27027390565333,
+      "cvar95_bps": 17.755520243750777,
+      "savings_sharpe": -0.24937183321496958,
+      "fill_rate": 1.0,
+      "pre_sweep_fill_rate": 1.0
+    },
+    "PPO-CVaR": {
+      "mean_is_bps": -3.746122885627009,
+      "is_std_bps": 14.598085884902323,
+      "cvar95_bps": 23.56562563603855,
+      "savings_sharpe": 0.8339417734138035,
+      "fill_rate": 1.0,
+      "pre_sweep_fill_rate": 0.9939436619718309
+    }
+  }
+}

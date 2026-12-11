@@ -20,7 +20,14 @@ The hedge-ratio RMSE was 0.0399 on the same seeded fixture. The fixture starts w
 
 `screener.py` runs an augmented Engle–Granger screen on a training slice, applies the Holm adjustment across candidate pairs and filters by the estimated AR(1) half-life. A test confirms that changing all later rows leaves selection unchanged. The main ablation deliberately holds the pair fixed so it can isolate the effect of the hedge and volatility filter.
 
-The verified implementation uses a NumPy two-leg portfolio simulator and synthetic data. The blueprint’s VectorBT integration, real-data universe screen and parameter heatmap remain open. Synthetic recovery tests do not establish tradeability or real-world effect sizes.
+The NumPy study above preserves the original seeded comparison. The [VectorBT replay](vectorbt_portfolio.py) uses shared cash, actual simulated order notionals, one-session-delayed fills and terminal liquidation. It marks each short leg and applies assumed borrow as a daily return adjustment outside VectorBT's cost-adjusted sizing. Zero-cost returns match the NumPy reference. Fee-bearing paths differ because VectorBT marks positions before rebalancing.
+
+```bash
+python -m pip install -r requirements-vectorbt.txt
+python -B -m unittest -v
+```
+
+The historical test uses the 2024 Coinbase sample to screen six products and the 2025 sample to measure holdout replay. Its table includes estimated cost sensitivity for the fixed BTC/ETH comparison and identifies any pairs that cleared the training screen. [Market validation](../../market-validation/README.md)
 
 [R. E. Kalman, *A New Approach to Linear Filtering and Prediction Problems*](https://cs-www.cs.yale.edu/homes/yry/readings/general/Kalman1960.pdf)
 
