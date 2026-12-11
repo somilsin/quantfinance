@@ -72,7 +72,7 @@ git clone https://github.com/somilsin/quantfinance.git
 cd quantfinance
 ```
 
-The first two labs are on `main`. Run `git switch portfolio-blueprints` for the five deeper builds. Each project has its own setup and run commands.
+I keep the setup and run commands in each project folder. Pick one from the project guide above.
 
 ---
 
