@@ -48,8 +48,7 @@ class ExecutionSimulator:
     def reset(self, *, seed=None, options=None):
         options = options or {}
         path = options.get("market_path")
-        self.path = generate_market(seed, self.horizon, self.sigma_bps) if path is None else path
-        self.volume_profile = np.asarray(options.get("volume_profile", expected_volume(self.horizon)))
+        profile = np.asarray(options.get("volume_profile", expected_volume(self.horizon)), dtype=float)
         if path is not None and (
             not isinstance(path, MarketPath)
             or path.mid.shape != (self.horizon + 1,)
@@ -62,8 +61,10 @@ class ExecutionSimulator:
             or not np.all((0 <= path.passive_draw) & (path.passive_draw <= 1))
         ):
             raise ValueError("Provide a finite market path aligned with the episode horizon.")
-        if self.volume_profile.shape != (self.horizon,) or not np.isfinite(self.volume_profile).all() or np.any(self.volume_profile <= 0):
+        if profile.shape != (self.horizon,) or not np.isfinite(profile).all() or np.any(profile <= 0):
             raise ValueError("Provide a positive ex-ante volume value per step.")
+        self.path = generate_market(seed, self.horizon, self.sigma_bps) if path is None else path
+        self.volume_profile = profile
         self.step_index = 0
         self.remaining = self.quantity
         self.arrival = float(self.path.mid[0])

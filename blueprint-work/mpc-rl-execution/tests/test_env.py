@@ -79,6 +79,8 @@ def test_injected_episode_uses_its_open_prices_and_resets_to_default_path():
     assert done and result["remaining"] == 0 and result["fills"][0].price >= 240.0
     with pytest.raises(ValueError, match="aligned"):
         simulator.reset(options={"market_path": replace(custom, mid=custom.mid[:-1])})
+    assert simulator.path is custom
+    assert simulator.volume_profile.tolist() == [100.0, 200.0]
     simulator.reset(seed=2)
     assert simulator.arrival == 100.0
     assert simulator.volume_profile.tolist() != [100.0, 200.0]
